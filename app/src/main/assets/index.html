@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>米家 · 智控</title>
+<style>
+  :root {
+    --bg-top: #EEF2F6;
+    --bg-bot: #F7F8FA;
+    --card: #FFFFFF;
+    --text: #1A1D21;
+    --sub: #8A929E;
+    --mi: #26B78D;
+    --mi-soft: #E6F8F2;
+    --warm: #FF9F1C;
+    --warm-soft: #FFF5E6;
+    --danger: #F04848;
+    --danger-soft: #FDECEC;
+    --border: #ECEFF3;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "MiSans", "Helvetica Neue", sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 260px, var(--bg-bot) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px 16px 32px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .home-title { font-size: 24px; font-weight: 700; letter-spacing: 0.2px; }
+  .home-sub { font-size: 12px; color: var(--sub); margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+  .clk-badge {
+    background: rgba(255,255,255,0.85);
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .conn-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #B8C0CC; transition: 0.2s; }
+  .dot.on { background: var(--mi); box-shadow: 0 0 0 4px rgba(38,183,141,0.18); }
+
+  /* Section label */
+  .sec-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sub);
+    margin: 14px 2px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Scene pills */
+  .scenes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .scene-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 13px 10px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s, background 0.2s, color 0.2s;
+    cursor: pointer;
+  }
+  .scene-card:active { transform: scale(0.96); }
+  .scene-ico { font-size: 20px; margin-bottom: 4px; }
+  .scene-name { font-size: 13px; font-weight: 600; }
+  .scene-card.active {
+    background: linear-gradient(135deg, #28C295 0%, #1FA37C 100%);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(38,183,141,0.28);
+  }
+  .scene-card.active-away {
+    background: linear-gradient(135deg, #FF8E3C 0%, #F06449 100%);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(240,100,73,0.28);
+  }
+  .scene-card.active-sleep {
+    background: linear-gradient(135deg, #5B73E8 0%, #3E54C8 100%);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(91,115,232,0.28);
+  }
+
+  /* 2-col Light grid */
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .dev-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 98px;
+    transition: transform 0.12s, background 0.2s;
+    cursor: pointer;
+  }
+  .dev-card:active { transform: scale(0.97); }
+  .dev-top { display: flex; justify-content: space-between; align-items: center; }
+  .dev-ico {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: #F1F3F6;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    transition: 0.2s;
+  }
+  .pwr-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #F1F3F6; color: #9AA2AE;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .dev-name { font-size: 14px; font-weight: 600; margin-top: 10px; }
+  .dev-state { font-size: 12px; color: var(--sub); margin-top: 2px; }
+
+  .dev-card.lit {
+    background: linear-gradient(145deg, #FFFFFF 0%, #FFF8EC 100%);
+    box-shadow: 0 6px 18px rgba(255,159,28,0.14);
+  }
+  .dev-card.lit .dev-ico { background: var(--warm-soft); }
+  .dev-card.lit .pwr-dot { background: var(--warm); color: #fff; }
+  .dev-card.lit .dev-state { color: #D97706; font-weight: 600; }
+
+  /* Full-width Cards */
+  .wide-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-top: 12px;
+  }
+  .wide-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .wide-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .tag-pill {
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px;
+    background: #F1F3F6; color: var(--sub);
+    cursor: pointer;
+  }
+  .tag-pill.on { background: var(--mi-soft); color: #158F6B; }
+  .tag-pill.warn { background: var(--danger-soft); color: var(--danger); }
+
+  /* Dimmer bar */
+  .dim-row { display: flex; align-items: center; gap: 10px; }
+  .step-btn {
+    width: 36px; height: 36px; border-radius: 12px; border: none;
+    background: #F1F3F6; color: var(--text); font-size: 18px; font-weight: 700;
+    cursor: pointer;
+  }
+  .step-btn:active { background: #E2E6EC; }
+  .segs { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .seg {
+    height: 16px; border-radius: 8px; background: #ECEFF3;
+    transition: background 0.2s; cursor: pointer;
+  }
+  .seg.on { background: linear-gradient(90deg, #28C295, #26B78D); }
+
+  /* Curtain buttons */
+  .btn-group-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .act-btn {
+    border: none; border-radius: 14px; padding: 11px 8px;
+    font-size: 13px; font-weight: 600;
+    background: #F3F5F8; color: var(--text);
+    cursor: pointer; transition: 0.15s;
+  }
+  .act-btn:active { transform: scale(0.96); }
+  .act-btn.primary { background: var(--mi-soft); color: #148A67; }
+  .act-btn.danger { background: var(--danger-soft); color: var(--danger); }
+
+  /* Env sensor */
+  .env-nums {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .env-big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .env-unit { font-size: 13px; color: var(--sub); font-weight: 600; margin-left: 3px; }
+  .bar-wrap {
+    position: relative; height: 12px; background: #ECEFF3;
+    border-radius: 999px; overflow: visible; margin-bottom: 14px;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 999px; width: 0%;
+    background: linear-gradient(90deg, #38BDF8, #26B78D);
+    transition: width 0.25s;
+  }
+  .bar-fill.over { background: linear-gradient(90deg, #FB7185, #F04848); }
+  .th-mark {
+    position: absolute; top: -4px; width: 3px; height: 20px;
+    background: var(--danger); border-radius: 2px;
+    transition: left 0.25s;
+  }
+
+  /* Timer row */
+  .timer-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .mi-input {
+    flex: 1; border: 1px solid var(--border); background: #F7F9FB;
+    border-radius: 12px; padding: 9px 10px; font-size: 13px; color: var(--text);
+    outline: none;
+  }
+
+  /* Modal & Drawer */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 90;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 340px; background: #fff;
+    border-radius: 24px; padding: 22px 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .field-lbl { font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .btn-solid {
+    border: none; border-radius: 14px; padding: 12px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    background: var(--mi); color: #fff;
+  }
+  .btn-ghost {
+    border: none; border-radius: 14px; padding: 12px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    background: #F1F3F6; color: var(--text);
+  }
+
+  /* Alarm Modal */
+  .alarm-box { text-align: center; border-top: 6px solid var(--danger); }
+  .alarm-ico { font-size: 42px; margin-bottom: 6px; animation: pulse 0.9s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  .alarm-msg { font-size: 13px; color: var(--sub); margin: 6px 0 18px; word-break: break-all; }
+  .btn-red {
+    width: 100%; border: none; border-radius: 14px; padding: 13px;
+    font-size: 15px; font-weight: 700; background: var(--danger); color: #fff;
+    cursor: pointer; margin-bottom: 8px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: rgba(26, 29, 33, 0.9); color: #fff;
+    padding: 10px 18px; border-radius: 999px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 120;
+    white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Raw log collapsible */
+  .log-toggle {
+    text-align: center; font-size: 12px; color: var(--sub);
+    margin-top: 18px; cursor: pointer; padding: 6px;
+  }
+  .log-box {
+    display: none; margin-top: 8px; background: #14181F; color: #9AE6B4;
+    font-family: monospace; font-size: 11px; border-radius: 14px;
+    padding: 10px; max-height: 160px; overflow-y: auto; line-height: 1.45;
+  }
+  .log-box.show { display: block; }
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="home-title">我的家</div>
+      <div class="home-sub">
+        <span>STM32 智控中枢</span>
+        <span class="clk-badge" id="clkText">--:--</span>
+      </div>
+    </div>
+    <div class="conn-pill" onclick="openConnModal()">
+      <span class="dot" id="connDot"></span>
+      <span id="connText">点击连接</span>
+    </div>
+  </div>
+
+  <!-- Scenes -->
+  <div class="sec-title">
+    <span>智能场景</span>
+    <span id="sceneBadge">当前：自定义</span>
+  </div>
+  <div class="scenes">
+    <div class="scene-card" id="scHOME" onclick="send('S:HOME')">
+      <div class="scene-ico">🏠</div>
+      <div class="scene-name">回家</div>
+    </div>
+    <div class="scene-card" id="scAWAY" onclick="send('S:AWAY')">
+      <div class="scene-ico">🛡️</div>
+      <div class="scene-name">离家布防</div>
+    </div>
+    <div class="scene-card" id="scSLEEP" onclick="send('S:SLEEP')">
+      <div class="scene-ico">🌙</div>
+      <div class="scene-name">睡眠</div>
+    </div>
+  </div>
+
+  <!-- Lights -->
+  <div class="sec-title">
+    <span>照明设备</span>
+    <span style="color:var(--mi);cursor:pointer" onclick="send('L:A:0')">全部关闭</span>
+  </div>
+  <div class="grid2">
+    <div class="dev-card" id="light1" onclick="send('L:1:T')">
+      <div class="dev-top"><div class="dev-ico">💡</div><div class="pwr-dot">⏻</div></div>
+      <div><div class="dev-name">客厅主灯</div><div class="dev-state" id="light1St">已关闭</div></div>
+    </div>
+    <div class="dev-card" id="light2" onclick="send('L:2:T')">
+      <div class="dev-top"><div class="dev-ico">🛏️</div><div class="pwr-dot">⏻</div></div>
+      <div><div class="dev-name">卧室顶灯</div><div class="dev-state" id="light2St">已关闭</div></div>
+    </div>
+    <div class="dev-card" id="light3" onclick="send('L:3:T')">
+      <div class="dev-top"><div class="dev-ico">📖</div><div class="pwr-dot">⏻</div></div>
+      <div><div class="dev-name">书房台灯</div><div class="dev-state" id="light3St">已关闭</div></div>
+    </div>
+    <div class="dev-card" id="light4" onclick="send('L:4:T')">
+      <div class="dev-top"><div class="dev-ico">🚪</div><div class="pwr-dot">⏻</div></div>
+      <div><div class="dev-name">走廊夜灯</div><div class="dev-state" id="light4St">已关闭</div></div>
+    </div>
+  </div>
+
+  <!-- Ambient Dimmer + Auto -->
+  <div class="wide-card">
+    <div class="wide-head">
+      <div class="wide-title">✨ 氛围灯带 <span style="font-size:12px;color:var(--sub);font-weight:500" id="dimText">0 档</span></div>
+      <div class="tag-pill" id="autoPill" onclick="send('AUTO:T')">AUTO 自动光控：关</div>
+    </div>
+    <div class="dim-row">
+      <button class="step-btn" onclick="send('DIM:-')">−</button>
+      <div class="segs">
+        <div class="seg" id="seg1" onclick="send('DIM:1')"></div>
+        <div class="seg" id="seg2" onclick="send('DIM:2')"></div>
+        <div class="seg" id="seg3" onclick="send('DIM:3')"></div>
+        <div class="seg" id="seg4" onclick="send('DIM:4')"></div>
+      </div>
+      <button class="step-btn" onclick="send('DIM:+')">+</button>
+    </div>
+  </div>
+
+  <!-- Electric Curtain -->
+  <div class="wide-card">
+    <div class="wide-head">
+      <div class="wide-title">🪟 电动窗帘</div>
+      <div class="tag-pill" id="curtainBadge">状态：已合上</div>
+    </div>
+    <div class="btn-group-3">
+      <button class="act-btn primary" onclick="send('C:OPEN')">拉开</button>
+      <button class="act-btn" onclick="send('C:STOP')">暂停</button>
+      <button class="act-btn" onclick="send('C:CLOSE')">合上</button>
+    </div>
+  </div>
+
+  <!-- Environment & Security -->
+  <div class="wide-card">
+    <div class="wide-head">
+      <div class="wide-title">🌡️ 环境监测与安防</div>
+      <div class="tag-pill" id="armPill" onclick="toggleArm()">布防：关</div>
+    </div>
+    <div class="env-nums">
+      <div><span class="env-big" id="voltVal">0.00</span><span class="env-unit">V</span></div>
+      <div style="font-size:12px;color:var(--sub)">报警阈值：<strong style="color:var(--text)" id="thVal">2.50 V</strong></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-fill" id="voltBar"></div>
+      <div class="th-mark" id="thMark" style="left:75.7%"></div>
+    </div>
+    <div class="btn-group-3">
+      <button class="act-btn" onclick="stepTh(-100)">阈值 -0.1V</button>
+      <button class="act-btn" onclick="stepTh(100)">阈值 +0.1V</button>
+      <button class="act-btn danger" id="clearAlmBtn" onclick="send('ALM:0')">解除报警</button>
+    </div>
+  </div>
+
+  <!-- Timer & Sync -->
+  <div class="wide-card">
+    <div class="wide-head">
+      <div class="wide-title">⏰ 定时任务与校时</div>
+      <div class="tag-pill" onclick="syncPhoneTime()">同步手机时间</div>
+    </div>
+    <div class="timer-row">
+      <input class="mi-input" id="timerTime" type="time" value="22:00" />
+      <select class="mi-input" id="timerScene">
+        <option value="SLEEP">睡眠场景</option>
+        <option value="HOME">回家场景</option>
+        <option value="AWAY">离家布防</option>
+      </select>
+    </div>
+    <div class="btn-group-3">
+      <button class="act-btn primary" onclick="setTimer()">开启定时</button>
+      <button class="act-btn" onclick="send('TIMER:OFF')">关闭定时</button>
+      <button class="act-btn" onclick="send('STAT')">刷新状态</button>
+    </div>
+  </div>
+
+  <div class="log-toggle" onclick="toggleLog()">查看 TCP 原始报文 ▾</div>
+  <div class="log-box" id="logBox"></div>
+
+  <!-- Connect Modal -->
+  <div class="overlay" id="connModal" onclick="if(event.target===this)closeConnModal()">
+    <div class="modal">
+      <div class="modal-title">连接 STM32 智能家居中控</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:10px">请先在手机 Wi-Fi 中连接热点 <b>ESP826_15</b></div>
+      <div class="field-lbl">设备 IP 地址</div>
+      <input class="mi-input" style="width:100%" id="inHost" value="192.168.4.1" />
+      <div class="field-lbl">TCP 端口</div>
+      <input class="mi-input" style="width:100%" id="inPort" type="number" value="5000" />
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="doDisconnect()">断开连接</button>
+        <button class="btn-solid" onclick="doConnect()">立即连接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarm Modal -->
+  <div class="overlay" id="alarmModal">
+    <div class="modal alarm-box">
+      <div class="alarm-ico">🚨</div>
+      <div class="modal-title" style="color:var(--danger);margin-bottom:4px">安防异常报警</div>
+      <div class="alarm-msg" id="alarmText">环境监测超过阈值</div>
+      <button class="btn-red" onclick="clearAlarmModal()">一键远程消警</button>
+      <button class="btn-ghost" style="width:100%" onclick="document.getElementById('alarmModal').classList.remove('show')">稍后处理</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const state = {
+    connected: false,
+    scene: 'CUSTOM',
+    ledMask: 0,
+    dim: 0,
+    curtain: 'CLOSE',
+    auto: 0,
+    v: 0.0,
+    thMv: 2500,
+    clk: '--:--',
+    arm: 0,
+    alm: 0
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function addLog(prefix, text) {
+    const box = document.getElementById('logBox');
+    const div = document.createElement('div');
+    div.textContent = prefix + ' ' + text;
+    box.appendChild(div);
+    if (box.children.length > 60) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function toggleLog() {
+    document.getElementById('logBox').classList.toggle('show');
+  }
+
+  function send(cmd) {
+    addLog('>>', cmd);
+    if (window.AndroidBridge) {
+      window.AndroidBridge.sendCmd(cmd);
+    } else {
+      showToast('预览模式发送: ' + cmd);
+    }
+  }
+
+  function openConnModal() {
+    if (window.AndroidBridge) {
+      document.getElementById('inHost').value = window.AndroidBridge.getSavedHost();
+      document.getElementById('inPort').value = window.AndroidBridge.getSavedPort();
+    }
+    document.getElementById('connModal').classList.add('show');
+  }
+
+  function closeConnModal() {
+    document.getElementById('connModal').classList.remove('show');
+  }
+
+  function doConnect() {
+    const host = document.getElementById('inHost').value.trim() || '192.168.4.1';
+    const port = parseInt(document.getElementById('inPort').value, 10) || 5000;
+    closeConnModal();
+    if (window.AndroidBridge) {
+      window.AndroidBridge.connect(host, port);
+    }
+  }
+
+  function doDisconnect() {
+    closeConnModal();
+    if (window.AndroidBridge) {
+      window.AndroidBridge.disconnect();
+    }
+  }
+
+  function toggleArm() {
+    send(state.arm ? 'ALM:0' : 'ALM:1');
+  }
+
+  function stepTh(delta) {
+    let next = Math.max(500, Math.min(3200, state.thMv + delta));
+    send('TH:' + next);
+  }
+
+  function syncPhoneTime() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    send('TIME:' + hh + mm);
+    showToast('已同步时间 ' + hh + ':' + mm);
+  }
+
+  function setTimer() {
+    const t = document.getElementById('timerTime').value || '22:00';
+    const sc = document.getElementById('timerScene').value || 'SLEEP';
+    const hhmm = t.replace(':', '');
+    if (hhmm.length === 4) {
+      send('TIMER:' + hhmm + ':' + sc);
+      showToast('已设定时 ' + t + ' -> ' + sc);
+    }
+  }
+
+  function clearAlarmModal() {
+    document.getElementById('alarmModal').classList.remove('show');
+    send('ALM:0');
+  }
+
+  function render() {
+    document.getElementById('clkText').textContent = state.clk;
+
+    // Scene highlight
+    const scMap = { HOME: '回家', AWAY: '离家布防', SLEEP: '睡眠', CUSTOM: '自定义' };
+    document.getElementById('sceneBadge').textContent = '当前：' + (scMap[state.scene] || state.scene);
+    document.getElementById('scHOME').className = 'scene-card' + (state.scene === 'HOME' ? ' active' : '');
+    document.getElementById('scAWAY').className = 'scene-card' + (state.scene === 'AWAY' ? ' active-away' : '');
+    document.getElementById('scSLEEP').className = 'scene-card' + (state.scene === 'SLEEP' ? ' active-sleep' : '');
+
+    // Lights L1~L4
+    for (let i = 1; i <= 4; i++) {
+      const on = ((state.ledMask >> (i - 1)) & 1) === 1;
+      document.getElementById('light' + i).classList.toggle('lit', on);
+      document.getElementById('light' + i + 'St').textContent = on ? '已开启' : '已关闭';
+    }
+
+    // Dimmer + Auto
+    document.getElementById('dimText').textContent = state.dim + ' 档';
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('seg' + i).classList.toggle('on', i <= state.dim);
+    }
+    const autoEl = document.getElementById('autoPill');
+    autoEl.textContent = state.auto ? 'AUTO 自动光控：开' : 'AUTO 自动光控：关';
+    autoEl.className = 'tag-pill' + (state.auto ? ' on' : '');
+
+    // Curtain
+    const cEl = document.getElementById('curtainBadge');
+    const isOpen = state.curtain === 'OPEN' || state.curtain === 'OPENED';
+    cEl.textContent = isOpen ? '状态：已拉开' : '状态：已合上';
+    cEl.className = 'tag-pill' + (isOpen ? ' on' : '');
+
+    // Env + Security
+    document.getElementById('voltVal').textContent = state.v.toFixed(2);
+    document.getElementById('thVal').textContent = (state.thMv / 1000).toFixed(2) + ' V';
+    const pct = Math.max(0, Math.min(100, (state.v / 3.3) * 100));
+    const thPct = Math.max(0, Math.min(100, (state.thMv / 3300) * 100));
+    const bar = document.getElementById('voltBar');
+    bar.style.width = pct.toFixed(1) + '%';
+    bar.classList.toggle('over', state.v * 1000 >= state.thMv || state.alm === 1);
+    document.getElementById('thMark').style.left = thPct.toFixed(1) + '%';
+
+    const armEl = document.getElementById('armPill');
+    armEl.textContent = state.alm ? '报警中！' : (state.arm ? '布防：开' : '布防：关');
+    armEl.className = 'tag-pill' + (state.alm ? ' warn' : (state.arm ? ' on' : ''));
+  }
+
+  window.onTcpState = function(connected, msg) {
+    state.connected = !!connected;
+    document.getElementById('connDot').classList.toggle('on', state.connected);
+    document.getElementById('connText').textContent = state.connected ? '已连接' : '未连接';
+    addLog('SYS', msg);
+    showToast(msg);
+  };
+
+  window.onTcpLine = function(line) {
+    addLog('<<', line);
+    if (line.startsWith('[SYNC]')) {
+      const mS = line.match(/\bS=([A-Z]+)/);
+      const mL = line.match(/\bL=0x([0-9A-Fa-f]+)/);
+      const mD = line.match(/\bD=(\d+)/);
+      const mC = line.match(/\bC=([A-Z]+)/);
+      const mAuto = line.match(/\bAUTO=(\d)/);
+      const mV = line.match(/\bV=([0-9.]+)V/);
+      const mTh = line.match(/\bTH=([0-9.]+)V/);
+      const mClk = line.match(/\bCLK=([0-9:-]+)/);
+      const mArm = line.match(/\bARM=(\d)/);
+      const mAlm = line.match(/\bALM=(\d)/);
+
+      if (mS) state.scene = mS[1];
+      if (mL) state.ledMask = parseInt(mL[1], 16);
+      if (mD) state.dim = parseInt(mD[1], 10);
+      if (mC) state.curtain = mC[1];
+      if (mAuto) state.auto = parseInt(mAuto[1], 10);
+      if (mV) state.v = parseFloat(mV[1]);
+      if (mTh) state.thMv = Math.round(parseFloat(mTh[1]) * 1000);
+      if (mClk) state.clk = mClk[1];
+      if (mArm) state.arm = parseInt(mArm[1], 10);
+      if (mAlm) state.alm = parseInt(mAlm[1], 10);
+      render();
+    } else if (line.startsWith('[ALARM]')) {
+      state.alm = 1;
+      render();
+      document.getElementById('alarmText').textContent = line.replace('[ALARM]', '').trim();
+      document.getElementById('alarmModal').classList.add('show');
+    } else if (line.startsWith('[ERR]')) {
+      if (line.includes('Remote Locked')) {
+        showToast('本地面板已开启远程锁定');
+      } else if (line.includes('CLI_ONLY') || line.includes('CLI_LCD_ONLY')) {
+        showToast('该运维指令仅限电脑/本机屏操作');
+      } else {
+        showToast('指令未执行: ' + line.replace('[ERR]', '').trim());
+      }
+    }
+  };
+
+  render();
+  // Auto-connect on launch
+  setTimeout(() => {
+    if (window.AndroidBridge) {
+      window.AndroidBridge.connect(
+        window.AndroidBridge.getSavedHost(),
+        window.AndroidBridge.getSavedPort()
+      );
+    }
+  }, 400);
+</script>
+</body>
+</html>
